@@ -1,0 +1,10 @@
+<nav class="subnav">
+  {% for chave, rotulo, endpoint in [
+      ('contas_a_pagar', 'Contas a pagar', 'financas.contas_a_pagar'),
+      ('gastos', 'Gastos', 'financas.gastos'),
+      ('contas_fixas', 'Contas fixas', 'financas.contas_fixas'),
+      ('cartoes', 'Cartões de crédito', 'financas.cartoes'),
+      ('categorias', 'Categorias', 'financas.categorias')] %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'ativa' if secao == chave }}">{{ rotulo }}</a>
+  {% endfor %}
+</nav>

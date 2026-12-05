@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">
+  <label>Nome do cartão
+    <input name="nome" value="{{ cartao.nome or '' }}" required autofocus placeholder="ex.: Nubank">
+  </label>
+  <label>Dia de fechamento da fatura
+    <input name="dia_fechamento" type="number" min="1" max="31" value="{{ cartao.dia_fechamento or '' }}" required>
+  </label>
+  <label>Dia de vencimento da fatura
+    <input name="dia_vencimento" type="number" min="1" max="31" value="{{ cartao.dia_vencimento or '' }}" required>
+  </label>
+  <p class="suave" style="margin:0">
+    Compras feitas <strong>até</strong> o dia de fechamento entram na fatura que fecha naquele mês; as feitas depois, na do mês seguinte.
+    Se o vencimento é depois do fechamento (fecha dia 5, vence dia 15) a fatura vence no mesmo mês em que fecha; se é antes ou igual (fecha dia 25, vence dia 5), vence no mês seguinte.
+  </p>
+  {% if editando %}
+  <p class="suave" style="margin:0">Mudar o fechamento recalcula em qual fatura cai cada compra, inclusive as já lançadas.</p>
+  {% endif %}
+  <div class="acoes">
+    <button type="submit" class="botao">Salvar</button>
+    <a href="{{ url_for('financas.cartoes') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

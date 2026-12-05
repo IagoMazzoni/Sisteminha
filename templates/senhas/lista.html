@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Senhas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Senhas</h1>
+  <a class="botao" href="{{ url_for('senhas.nova') }}">+ Nova credencial</a>
+</div>
+
+<form class="busca" method="get" action="{{ url_for('senhas.listar') }}">
+  <input type="search" name="q" value="{{ termo }}" placeholder="Buscar serviço (ex.: gmail)" autofocus>
+  <button type="submit">Buscar</button>
+  {% if termo %}<a href="{{ url_for('senhas.listar') }}">Limpar</a>{% endif %}
+</form>
+
+{% if not grupos %}
+  <p class="vazio">
+    {% if termo %}Nenhuma credencial parecida com “{{ termo }}”.{% else %}Nenhuma credencial cadastrada ainda.{% endif %}
+  </p>
+{% endif %}
+
+{% for nome, credenciais in grupos %}
+<section class="cartao">
+  <h2>{{ nome }}</h2>
+  <table>
+    <thead><tr><th>Login</th><th>Senha</th><th>Observações</th><th></th></tr></thead>
+    <tbody>
+    {% for c in credenciais %}
+      <tr>
+        <td>
+          {% if c.login %}
+            {{ c.login }}
+            <button type="button" class="mini" data-acao="copiar" data-valor="{{ c.login }}">copiar</button>
+          {% else %}<span class="suave">— sem login</span>{% endif %}
+        </td>
+        <td>
+          {% if c.senha %}
+          <span class="senha-celula">
+            <span class="senha-texto" data-valor="{{ c.senha }}" data-oculta="1">••••••••</span>
+            <button type="button" class="mini" data-acao="revelar">mostrar</button>
+            <button type="button" class="mini" data-acao="copiar" data-valor="{{ c.senha }}">copiar</button>
+          </span>
+          {% else %}<span class="suave">— sem senha</span>{% endif %}
+        </td>
+        <td class="suave">{{ c.observacoes }}</td>
+        <td class="acoes-celula">
+          <a href="{{ url_for('senhas.editar', credencial_id=c.id) }}">editar</a>
+          <form method="post" action="{{ url_for('senhas.excluir', credencial_id=c.id) }}"
+                data-confirmar="Excluir a credencial de {{ c.servico }} ({{ c.login or 'sem login' }})?">
+            <button type="submit" class="mini perigo">excluir</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

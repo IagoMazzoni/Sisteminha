@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · {{ cartao.nome }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+<h1>{{ titulo }} <span class="suave">· {{ cartao.nome }}</span></h1>
+<form method="post" class="formulario">
+  <label>O que foi comprado
+    <input name="descricao" value="{{ compra.descricao or '' }}" required autofocus placeholder="ex.: Geladeira">
+  </label>
+  <label>Valor de cada parcela (R$)
+    <input name="valor" value="{{ compra.valor or '' }}" inputmode="decimal" required placeholder="0,00">
+  </label>
+  <label>Número de parcelas (1 = à vista)
+    <input name="parcelas" type="number" min="1" max="120" value="{{ compra.parcelas or 1 }}" required>
+  </label>
+  <label>Data da compra
+    <input name="data" type="date" value="{{ compra.data or '' }}" required>
+  </label>
+  <p class="suave" style="margin:0">A fatura de cada parcela é calculada pela data da compra e pelo fechamento do cartão (dia {{ cartao.dia_fechamento }}).</p>
+  <div class="acoes">
+    <button type="submit" class="botao">Salvar</button>
+    <a href="{{ url_for('financas.cartao', cartao_id=cartao.id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

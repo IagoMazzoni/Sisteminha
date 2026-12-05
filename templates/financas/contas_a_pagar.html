@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Contas a pagar · {{ mes_rotulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+
+<div class="mes-nav">
+  <a href="{{ url_for('financas.contas_a_pagar', mes=mes_anterior) }}" aria-label="Mês anterior">←</a>
+  <strong>{{ mes_rotulo }}</strong>
+  <a href="{{ url_for('financas.contas_a_pagar', mes=mes_proximo) }}" aria-label="Próximo mês">→</a>
+  {% if mes != mes_atual %}<a href="{{ url_for('financas.contas_a_pagar') }}">Ir para o mês atual</a>{% endif %}
+</div>
+
+<div class="resumo">
+  <div class="cartao"><div class="rotulo">Já pago</div><div class="valor">{{ resumo.pago_centavos|brl }}</div></div>
+  <div class="cartao"><div class="rotulo">Falta pagar</div><div class="valor">{{ resumo.pendente_centavos|brl }}</div></div>
+  <div class="cartao"><div class="rotulo">Total do mês</div><div class="valor">{{ resumo.total_centavos|brl }}</div></div>
+  <div class="cartao"><div class="rotulo">Contas pagas</div><div class="valor">{{ resumo.qtd_pagas }} de {{ resumo.qtd_total }}</div></div>
+</div>
+
+{% if not contas %}
+  <p class="vazio">Nenhuma conta fixa para este mês. Cadastre em <a href="{{ url_for('financas.contas_fixas') }}">Contas fixas</a>.</p>
+{% else %}
+<table>
+  <thead>
+    <tr><th>Vencimento</th><th>Conta</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th>Pagamento</th></tr>
+  </thead>
+  <tbody>
+  {% for c in contas %}
+    <tr class="status-{{ c.status }}">
+      <td>{{ c.vencimento|data_br }}</td>
+      <td>
+        {% if c.cartao_id %}
+          <a href="{{ url_for('financas.cartao', cartao_id=c.cartao_id, mes=mes) }}">{{ c.descricao }}</a> <span class="suave">(fatura)</span>
+          {% if c.pago and c.fatura_atual_centavos is not none and c.fatura_atual_centavos != c.valor_centavos %}
+            <br><span class="suave">a fatura hoje soma {{ c.fatura_atual_centavos|brl }}</span>
+          {% endif %}
+        {% else %}
+          {{ c.descricao }}{% if c.parcela %} <span class="suave">({{ c.parcela }})</span>{% endif %}
+        {% endif %}
+      </td>
+      <td class="suave">{{ c.categoria }}</td>
+      <td class="num">{{ c.valor_centavos|brl }}</td>
+      <td class="status">
+        {{ {'paga': 'Paga', 'vencida': 'Vencida', 'pendente': 'Pendente'}[c.status] }}
+        {% if c.pago and c.data_pagamento %}<span class="suave">em {{ c.data_pagamento|data_br }}</span>{% endif %}
+      </td>
+      <td>
+        <form class="linha-pagamento" method="post" action="{{ url_for('financas.alternar_pagamento', ocorrencia_id=c.id) }}">
+          <input type="hidden" name="mes" value="{{ mes }}">
+          <input type="text" name="valor_pago" value="{{ c.valor_centavos|campo_valor }}" inputmode="decimal" aria-label="Valor pago">
+          <label><input type="checkbox" name="pago" value="1" data-autosubmit {{ 'checked' if c.pago }}> pago</label>
+          <button type="submit" class="mini" title="Salvar o valor informado">ok</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">Marque “pago” para registrar o pagamento. Se o valor real foi diferente do esperado, ajuste o campo e marque (ou clique em “ok” numa conta já paga).</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+<h1>{{ titulo }}</h1>
+{% if parcela and parcela.grupo_parcela_id %}
+  <p class="suave">Esta é a parcela {{ parcela.numero_parcela }}/{{ parcela.total_parcelas }} da compra. A edição vale só para esta parcela.</p>
+{% endif %}
+<form method="post" class="formulario">
+  <label>Descrição
+    <input name="descricao" value="{{ gasto.descricao or '' }}" required autofocus placeholder="ex.: Geladeira">
+  </label>
+  <label>{{ 'Valor (R$)' if editando else 'Valor de cada parcela (R$)' }}
+    <input name="valor" value="{{ gasto.valor or '' }}" inputmode="decimal" required placeholder="0,00">
+  </label>
+  <label>{{ 'Data' if editando else 'Data (da 1ª parcela, se parcelado)' }}
+    <input name="data" type="date" value="{{ gasto.data or '' }}" required>
+  </label>
+  <label>Categoria
+    <select name="categoria_id" required>
+      <option value="">Escolha…</option>
+      {% for c in categorias %}
+        <option value="{{ c.id }}" {{ 'selected' if (gasto.categoria_id|string) == (c.id|string) }}>{{ c.nome }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if not editando %}
+  <label>Número de parcelas (1 = à vista)
+    <input name="parcelas" type="number" min="1" max="120" value="{{ gasto.parcelas or 1 }}" required>
+  </label>
+  {% endif %}
+  <div class="acoes">
+    <button type="submit" class="botao">Salvar</button>
+    <a href="{{ url_for('financas.gastos') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

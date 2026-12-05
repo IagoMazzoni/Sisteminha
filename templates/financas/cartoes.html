@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Cartões de crédito{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+
+<div class="cabecalho">
+  <h1>Cartões de crédito</h1>
+  <a class="botao" href="{{ url_for('financas.novo_cartao') }}">+ Novo cartão</a>
+</div>
+
+{% if not cartoes %}
+  <p class="vazio">Nenhum cartão cadastrado. Cadastre o cartão e lance as compras: a fatura de cada mês vira uma conta em
+    <a href="{{ url_for('financas.contas_a_pagar') }}">Contas a pagar</a> automaticamente.</p>
+{% else %}
+<table>
+  <thead>
+    <tr><th>Cartão</th><th>Fecha dia</th><th>Vence dia</th>
+        <th class="num">Fatura de {{ mes_rotulo }}</th><th class="num">Fatura de {{ proximo_rotulo }}</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for c in cartoes %}
+    <tr>
+      <td><a href="{{ url_for('financas.cartao', cartao_id=c.id) }}">{{ c.nome }}</a></td>
+      <td>{{ c.dia_fechamento }}</td>
+      <td>{{ c.dia_vencimento }}</td>
+      <td class="num">{{ totais_mes.get(c.id, 0)|brl }}</td>
+      <td class="num">{{ totais_proximo.get(c.id, 0)|brl }}</td>
+      <td class="acoes-celula">
+        <a href="{{ url_for('financas.nova_compra', cartao_id=c.id) }}">+ compra</a>
+        <a href="{{ url_for('financas.editar_cartao', cartao_id=c.id) }}">editar</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">As faturas são identificadas pelo mês de <strong>vencimento</strong>, que é o mês em que o dinheiro sai.</p>
+{% endif %}
+{% endblock %}

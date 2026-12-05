@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Categorias{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+<h1>Categorias</h1>
+
+<form class="busca" method="post" action="{{ url_for('financas.categorias') }}">
+  <input name="nome" placeholder="Nova categoria" required>
+  <button type="submit">Adicionar</button>
+</form>
+
+<table>
+  <tbody>
+  {% for c in categorias %}
+    <tr>
+      <td>
+        <form class="linha-pagamento" method="post" action="{{ url_for('financas.renomear_categoria', categoria_id=c.id) }}">
+          <input type="text" name="nome" value="{{ c.nome }}" required style="width:16rem;text-align:left">
+          <button type="submit" class="mini">renomear</button>
+        </form>
+      </td>
+      <td class="acoes-celula">
+        <form method="post" action="{{ url_for('financas.excluir_categoria', categoria_id=c.id) }}"
+              data-confirmar="Excluir a categoria “{{ c.nome }}”?">
+          <button type="submit" class="mini perigo">excluir</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">Categorias em uso por algum gasto ou conta fixa não podem ser excluídas.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Sisteminha</h1>
+<p class="suave">Escolha um módulo.</p>
+<div class="grade">
+  {% for m in modulos %}
+    <a class="cartao modulo" href="{{ url_for(m.endpoint_inicial) }}">
+      <h2>{{ m.rotulo }}</h2>
+      <p class="suave">{{ m.descricao }}</p>
+    </a>
+  {% else %}
+    <p class="vazio">Nenhum módulo carregado. Veja o log do servidor.</p>
+  {% endfor %}
+</div>
+{% endblock %}

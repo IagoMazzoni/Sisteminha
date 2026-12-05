@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">
+  <label>Descrição
+    <input name="descricao" value="{{ conta.descricao or '' }}" required autofocus placeholder="ex.: Plano de saúde, IPTU 2026">
+  </label>
+  <label>Valor esperado (R$) — de cada mês/parcela
+    <input name="valor" value="{{ conta.valor or '' }}" inputmode="decimal" required placeholder="0,00">
+  </label>
+  <label>Dia do vencimento
+    <input name="dia_vencimento" type="number" min="1" max="31" value="{{ conta.dia_vencimento or '' }}" required>
+  </label>
+  <label>Categoria
+    <select name="categoria_id" required>
+      <option value="">Escolha…</option>
+      {% for c in categorias %}
+        <option value="{{ c.id }}" {{ 'selected' if (conta.categoria_id|string) == (c.id|string) }}>{{ c.nome }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Primeira cobrança (mês)
+    <input name="mes_inicio" type="month" pattern="\d{4}-(0[1-9]|1[0-2])" placeholder="AAAA-MM" value="{{ conta.mes_inicio or '' }}">
+  </label>
+  <label>Número de parcelas
+    <input name="total_parcelas" type="number" min="1" max="120" value="{{ conta.total_parcelas or '' }}"
+           placeholder="vazio = sem fim (ex.: 10 para o IPTU em 10x)">
+  </label>
+  <p class="suave" style="margin:0">Com prazo, a conta é cobrada só por esse número de meses a partir da primeira cobrança e depois some de “Contas a pagar”. Deixe vazio para contas que não acabam (internet, plano de saúde).</p>
+  <label class="linha">
+    <input type="checkbox" name="ativo" value="1" {{ 'checked' if conta.ativo }}> Ativa (gera conta a pagar nos meses seguintes)
+  </label>
+  <div class="acoes">
+    <button type="submit" class="botao">Salvar</button>
+    <a href="{{ url_for('financas.contas_fixas') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

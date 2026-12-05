@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block titulo %}{{ cartao.nome }} · {{ mes_rotulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+
+<div class="cabecalho">
+  <div>
+    <h1 style="margin:0">{{ cartao.nome }}</h1>
+    <span class="suave">Fecha dia {{ cartao.dia_fechamento }} · vence dia {{ cartao.dia_vencimento }}</span>
+  </div>
+  <div class="acoes">
+    <a class="botao" href="{{ url_for('financas.nova_compra', cartao_id=cartao.id) }}">+ Nova compra</a>
+    <a href="{{ url_for('financas.editar_cartao', cartao_id=cartao.id) }}">editar cartão</a>
+    <form method="post" action="{{ url_for('financas.excluir_cartao', cartao_id=cartao.id) }}"
+          data-confirmar="Excluir o cartão “{{ cartao.nome }}”, TODAS as compras dele e o histórico de faturas pagas? Isso não pode ser desfeito.">
+      <button type="submit" class="mini perigo">excluir cartão</button>
+    </form>
+  </div>
+</div>
+
+<div class="mes-nav">
+  <a href="{{ url_for('financas.cartao', cartao_id=cartao.id, mes=mes_anterior) }}" aria-label="Fatura anterior">←</a>
+  <strong>Fatura de {{ mes_rotulo }}</strong>
+  <a href="{{ url_for('financas.cartao', cartao_id=cartao.id, mes=mes_proximo) }}" aria-label="Próxima fatura">→</a>
+  {% if mes != mes_atual %}<a href="{{ url_for('financas.cartao', cartao_id=cartao.id) }}">Ir para o mês atual</a>{% endif %}
+</div>
+
+<div class="resumo">
+  <div class="cartao"><div class="rotulo">Total da fatura</div><div class="valor">{{ fatura.total_centavos|brl }}</div></div>
+  <div class="cartao"><div class="rotulo">Vencimento</div><div class="valor">{{ fatura.vencimento|data_br }}</div></div>
+  <div class="cartao"><div class="rotulo">Situação</div>
+    <div class="valor">
+      {% if fatura.pago %}Paga
+      {% elif not fatura.itens %}—
+      {% elif fatura.vencimento < hoje %}Vencida
+      {% else %}Em aberto{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if not fatura.itens %}
+  <p class="vazio">Nenhuma parcela cai nesta fatura.</p>
+{% else %}
+<table>
+  <thead><tr><th>Data da compra</th><th>Compra</th><th>Parcela</th><th class="num">Valor</th></tr></thead>
+  <tbody>
+  {% for i in fatura.itens %}
+    <tr>
+      <td>{{ i.data_compra|data_br }}</td>
+      <td>{{ i.descricao }}</td>
+      <td>{{ i.numero_parcela }}/{{ i.total_parcelas }}</td>
+      <td class="num">{{ i.valor_centavos|brl }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">O pagamento desta fatura é marcado em <a href="{{ url_for('financas.contas_a_pagar', mes=mes) }}">Contas a pagar</a>.</p>
+{% endif %}
+
+<section class="cartao" style="margin-top:1.5rem">
+  <h2>Compras neste cartão</h2>
+  {% if not compras %}
+    <p class="vazio">Nenhuma compra lançada ainda.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>Data</th><th>Compra</th><th class="num">Parcelas</th><th class="num">Total</th><th>Faturas</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for c in compras %}
+      <tr>
+        <td>{{ c.data_compra|data_br }}</td>
+        <td>{{ c.descricao }}</td>
+        <td class="num">{{ c.total_parcelas }}× {{ c.valor_parcela_centavos|brl }}</td>
+        <td class="num">{{ c.total_centavos|brl }}</td>
+        <td class="suave">{{ c.primeira_fatura|mes_br }}{% if c.total_parcelas > 1 %} a {{ c.ultima_fatura|mes_br }}{% endif %}</td>
+        <td class="acoes-celula">
+          <a href="{{ url_for('financas.editar_compra', cartao_id=cartao.id, compra_id=c.id) }}">editar</a>
+          <form method="post" action="{{ url_for('financas.excluir_compra', cartao_id=cartao.id, compra_id=c.id) }}"
+                data-confirmar="Excluir a compra “{{ c.descricao }}” (todas as {{ c.total_parcelas }} parcela(s))?">
+            <button type="submit" class="mini perigo">excluir</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="suave">“Faturas” mostra o mês de vencimento da primeira e da última parcela, segundo o fechamento do cartão.</p>
+  {% endif %}
+</section>
+{% endblock %}

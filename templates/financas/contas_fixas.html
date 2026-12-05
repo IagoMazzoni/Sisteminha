@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Contas fixas{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+
+<div class="cabecalho">
+  <h1>Contas fixas</h1>
+  <a class="botao" href="{{ url_for('financas.nova_conta_fixa') }}">+ Nova conta fixa</a>
+</div>
+
+{% if not listagem.contas %}
+  <p class="vazio">Nenhuma conta fixa cadastrada. Ex.: plano de saúde, seguro do carro, IPTU, internet.</p>
+{% else %}
+<table>
+  <thead>
+    <tr><th>Conta</th><th>Categoria</th><th class="num">Valor esperado</th><th>Vence dia</th><th>Prazo</th><th>Situação</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for f in listagem.contas %}
+    <tr>
+      <td>{{ f.descricao }}</td>
+      <td class="suave">{{ f.categoria }}</td>
+      {% if f.cartao_id %}
+        <td class="num suave">varia (fatura)</td>
+      {% else %}
+        <td class="num">{{ f.valor_esperado_centavos|brl }}</td>
+      {% endif %}
+      <td>{{ f.dia_vencimento }}</td>
+      <td>
+        {% if f.cartao_id %}<span class="suave">—</span>
+        {% elif f.total_parcelas %}{{ f.total_parcelas }}× <span class="suave">({{ f.mes_inicio|mes_br }} a {{ f.mes_fim|mes_br }})</span>
+        {% else %}<span class="suave">sem fim · desde {{ f.mes_inicio|mes_br }}</span>{% endif %}
+      </td>
+      <td>{{ f.situacao }}</td>
+      <td class="acoes-celula">
+        {% if f.cartao_id %}
+          <a href="{{ url_for('financas.cartao', cartao_id=f.cartao_id) }}">ver cartão</a>
+        {% else %}
+          <a href="{{ url_for('financas.editar_conta_fixa', conta_id=f.id) }}">editar</a>
+          <form method="post" action="{{ url_for('financas.excluir_conta_fixa', conta_id=f.id) }}"
+                data-confirmar="Excluir “{{ f.descricao }}” e TODO o histórico de pagamentos dela? Para só parar de cobrar, desative em vez de excluir.">
+            <button type="submit" class="mini perigo">excluir</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">Total mensal previsto (contas ativas, sem cartões): <strong>{{ listagem.previsto_centavos|brl }}</strong></p>
+<p class="suave">Contas de cartão são criadas sozinhas ao cadastrar o cartão; o valor delas é a fatura do mês.</p>
+{% endif %}
+{% endblock %}

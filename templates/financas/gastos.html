@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Gastos · {{ mes_rotulo }}{% endblock %}
+{% block conteudo %}
+{% include "financas/_subnav.html" %}
+
+<div class="cabecalho">
+  <h1>Gastos</h1>
+  <a class="botao" href="{{ url_for('financas.novo_gasto') }}">+ Novo gasto</a>
+</div>
+
+<div class="mes-nav">
+  <a href="{{ url_for('financas.gastos', mes=mes_anterior, categoria=categoria) }}" aria-label="Mês anterior">←</a>
+  <strong>{{ mes_rotulo }}</strong>
+  <a href="{{ url_for('financas.gastos', mes=mes_proximo, categoria=categoria) }}" aria-label="Próximo mês">→</a>
+  {% if mes != mes_atual %}<a href="{{ url_for('financas.gastos') }}">Ir para o mês atual</a>{% endif %}
+</div>
+
+<form class="filtros" method="get" action="{{ url_for('financas.gastos') }}">
+  <input type="month" name="mes" value="{{ mes }}" pattern="\d{4}-(0[1-9]|1[0-2])" placeholder="AAAA-MM">
+  <select name="categoria">
+    <option value="">Todas as categorias</option>
+    {% for c in categorias %}
+      <option value="{{ c.id }}" {{ 'selected' if categoria == (c.id|string) }}>{{ c.nome }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrar</button>
+</form>
+
+<div class="resumo">
+  <div class="cartao">
+    <div class="rotulo">Total {{ 'da categoria no mês' if categoria else 'do mês' }}</div>
+    <div class="valor">{{ listagem.total_centavos|brl }}</div>
+  </div>
+</div>
+
+{% if listagem.por_categoria %}
+<div class="fichas">
+  {% for t in listagem.por_categoria %}
+    <span class="ficha">{{ t.nome }}: {{ t.total_centavos|brl }}</span>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not listagem.gastos %}
+  <p class="vazio">Nenhum gasto neste período.</p>
+{% else %}
+<table>
+  <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Parcela</th><th class="num">Valor</th><th></th></tr></thead>
+  <tbody>
+  {% for g in listagem.gastos %}
+    <tr>
+      <td>{{ g.data|data_br }}</td>
+      <td>{{ g.descricao }}</td>
+      <td class="suave">{{ g.categoria_nome }}</td>
+      <td>{% if g.grupo_parcela_id %}{{ g.numero_parcela }}/{{ g.total_parcelas }}{% endif %}</td>
+      <td class="num">{{ g.valor_centavos|brl }}</td>
+      <td class="acoes-celula">
+        <a href="{{ url_for('financas.editar_gasto', gasto_id=g.id) }}">editar</a>
+        <form method="post" action="{{ url_for('financas.excluir_gasto', gasto_id=g.id) }}"
+              data-confirmar="Excluir {{ 'esta parcela' if g.grupo_parcela_id else 'este gasto' }} ({{ g.descricao }})?">
+          <input type="hidden" name="escopo" value="uma">
+          <button type="submit" class="mini perigo">{{ 'excluir parcela' if g.grupo_parcela_id else 'excluir' }}</button>
+        </form>
+        {% if g.grupo_parcela_id %}
+        <form method="post" action="{{ url_for('financas.excluir_gasto', gasto_id=g.id) }}"
+              data-confirmar="Excluir TODAS as parcelas de “{{ g.descricao }}”?">
+          <input type="hidden" name="escopo" value="grupo">
+          <button type="submit" class="mini perigo">excluir compra</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if parcelamentos %}
+<section class="cartao" style="margin-top:1.5rem">
+  <h2>Parcelamentos em andamento</h2>
+  <table>
+    <thead><tr><th>Compra</th><th class="num">Parcela</th><th>Pagas</th><th>Restam</th><th class="num">Falta pagar</th><th>Termina em</th></tr></thead>
+    <tbody>
+    {% for p in parcelamentos %}
+      <tr>
+        <td>{{ p.descricao }}</td>
+        <td class="num">{{ p.valor_parcela|brl }}</td>
+        <td>{{ p.vencidas }} de {{ p.total }}</td>
+        <td>{{ p.restantes }}</td>
+        <td class="num">{{ p.restante_centavos|brl }}</td>
+        <td>{{ p.ultima_data|data_br }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="suave">“Pagas” conta as parcelas cuja data já chegou.</p>
+</section>
+{% endif %}
+{% endblock %}

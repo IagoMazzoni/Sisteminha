@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">
+  <label>Serviço / site
+    <input name="servico" value="{{ cred.servico or '' }}" required autofocus placeholder="ex.: Gmail pessoal">
+  </label>
+  <p class="suave" style="margin:0">Preencha ao menos um: login ou senha (alguns apps pedem só um deles).</p>
+  <label>Login
+    <input name="login" value="{{ cred.login or '' }}" autocomplete="off">
+  </label>
+  <label>Senha
+    <span class="campo-senha">
+      <input id="campo-senha" name="senha" type="password" value="{{ cred.senha or '' }}" autocomplete="new-password">
+      <button type="button" class="mini" data-acao="alternar-campo" data-alvo="campo-senha">mostrar</button>
+    </span>
+  </label>
+  <label>Observações
+    <textarea name="observacoes" rows="3">{{ cred.observacoes or '' }}</textarea>
+  </label>
+  <div class="acoes">
+    <button type="submit" class="botao">Salvar</button>
+    <a href="{{ url_for('senhas.listar') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
